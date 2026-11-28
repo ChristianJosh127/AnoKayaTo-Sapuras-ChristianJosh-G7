@@ -18,22 +18,66 @@
             <p><strong>Date:</strong> {{ dream.dream_date }}</p>
             <p>{{ dream.dream_text|truncatewords:30 }}</p>
 
-            <p><strong>Symbols:</strong>
-                {% for symbol in dream.symbols.all %}
-                    {{ symbol.name }}{% if not forloop.last %}, {% endif %}
-                {% empty %}
-                    No symbols tagged
-                {% endfor %}
-            </p>
+            <strong>Symbols and Interpretations:</strong>
 
-            <a href="{% url 'dream_update' dream.pk %}">Edit</a>
-            |
-            <a href="{% url 'dream_delete' dream.pk %}">Delete</a>
+            {% for symbol in dream.symbols.all %}
+                <div style="margin: 10px 0 15px 15px;">
+                    <p><strong>{{ symbol.name }}</strong></p>
+
+                    {% for interpretation in symbol.interpretations.all %}
+                        <div style="margin-left: 15px;">
+                            <h4>{{ interpretation.title }}</h4>
+                            <p>{{ interpretation.meaning }}</p>
+
+                            {% if interpretation.cultural_context %}
+                                <p>
+                                    <strong>Cultural Context:</strong>
+                                    {{ interpretation.cultural_context }}
+                                </p>
+                            {% endif %}
+
+                            <p><strong>Sources:</strong></p>
+
+                            {% for source in interpretation.sources.all %}
+                                <p>
+                                    <a href="{{ source.url }}"
+                                       target="_blank"
+                                       rel="noopener noreferrer">
+                                        {{ source.title }}
+                                    </a>
+
+                                    {% if source.author %}
+                                        — {{ source.author }}
+                                    {% endif %}
+
+                                    {% if source.organization %}
+                                        ({{ source.organization }})
+                                    {% endif %}
+                                </p>
+                            {% empty %}
+                                <p>No sources added yet.</p>
+                            {% endfor %}
+                        </div>
+                    {% empty %}
+                        <p>No interpretations added for this symbol yet.</p>
+                    {% endfor %}
+                </div>
+            {% empty %}
+                <p>No symbols tagged.</p>
+            {% endfor %}
+
+            <p>
+                <a href="{% url 'dream_update' dream.pk %}">Edit</a>
+                |
+                <a href="{% url 'dream_delete' dream.pk %}">Delete</a>
+            </p>
         </div>
     {% endfor %}
 {% else %}
     <p>You haven't recorded any dreams yet.</p>
     <p>Start by adding your first dream entry.</p>
 {% endif %}
+
+<p><small>Dream interpretations represent traditional cultural beliefs and are not proven predictions.</small></p>
 
 {% endblock %}
