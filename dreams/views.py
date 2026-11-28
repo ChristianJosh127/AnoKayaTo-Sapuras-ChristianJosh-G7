@@ -2,7 +2,7 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
-from .models import DreamEntry
+from .models import DreamEntry, DreamSymbol
 from .forms import DreamEntryForm
 
 
@@ -80,4 +80,20 @@ def dream_delete(request, pk):
 
     return render(request, 'dreams/dream_confirm_delete.html', {
         'dream': dream
+    })
+
+
+def symbol_lookup(request):
+    query = request.GET.get('q', '').strip()
+
+    symbols = DreamSymbol.objects.prefetch_related(
+        'interpretations__sources'
+    ).order_by('name')
+
+    if query:
+        symbols = symbols.filter(name__icontains=query)
+
+    return render(request, 'dreams/symbol_lookup.html', {
+        'symbols': symbols,
+        'query': query
     })
