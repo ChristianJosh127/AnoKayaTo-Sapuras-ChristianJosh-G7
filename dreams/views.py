@@ -1,3 +1,4 @@
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
@@ -7,7 +8,11 @@ from .forms import DreamEntryForm
 
 @login_required
 def dream_list(request):
-    dreams = DreamEntry.objects.filter(user=request.user)
+    dreams = DreamEntry.objects.filter(
+        user=request.user
+    ).prefetch_related(
+        'symbols__interpretations__sources'
+    )
 
     return render(request, 'dreams/dream_list.html', {
         'dreams': dreams
