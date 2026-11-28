@@ -1,0 +1,78 @@
+
+{% extends 'accounts/base.html' %}
+
+{% block content %}
+    <h1>Dream Symbol Lookup</h1>
+    <p>Search for traditional Filipino dream interpretations by symbol.</p>
+
+    <form method="get">
+        <input
+            type="text"
+            name="q"
+            placeholder="Search for a dream symbol..."
+            value="{{ query }}"
+        >
+        <button type="submit">Search</button>
+    </form>
+
+    {% if query %}
+        <p>Search results for "{{ query }}"</p>
+    {% endif %}
+
+    {% for symbol in symbols %}
+        <section>
+            <h2>{{ symbol.name }}</h2>
+
+            {% if symbol.category %}
+                <p><strong>Category:</strong> {{ symbol.category }}</p>
+            {% endif %}
+
+            {% if symbol.description %}
+                <p>{{ symbol.description }}</p>
+            {% endif %}
+
+            {% for interpretation in symbol.interpretations.all %}
+                <article>
+                    <h3>{{ interpretation.title }}</h3>
+                    <p>{{ interpretation.meaning }}</p>
+
+                    {% if interpretation.cultural_context %}
+                        <p>{{ interpretation.cultural_context }}</p>
+                    {% endif %}
+
+                    {% if interpretation.sources.all %}
+                        <p><strong>Sources:</strong></p>
+                        <ul>
+                            {% for source in interpretation.sources.all %}
+                                <li>
+                                    <a href="{{ source.url }}" target="_blank" rel="noopener noreferrer">
+                                        {{ source.title }}
+                                    </a>
+                                    {% if source.author %}
+                                        — {{ source.author }}
+                                    {% endif %}
+                                    {% if source.organization %}
+                                        ({{ source.organization }})
+                                    {% endif %}
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                </article>
+            {% empty %}
+                <p>No interpretation has been added for this symbol yet.</p>
+            {% endfor %}
+        </section>
+        <hr>
+    {% empty %}
+        {% if query %}
+            <p>No matching dream symbols found.</p>
+        {% else %}
+            <p>No dream symbols have been added yet.</p>
+        {% endif %}
+    {% endfor %}
+
+    <p><small>
+        Dream interpretations represent traditional cultural beliefs and are not proven predictions.
+    </small></p>
+{% endblock %}
