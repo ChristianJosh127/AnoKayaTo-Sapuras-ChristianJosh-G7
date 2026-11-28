@@ -16,6 +16,49 @@ class DreamSymbol(models.Model):
         return self.name
 
 
+class DreamInterpretation(models.Model):
+    symbol = models.ForeignKey(
+        DreamSymbol,
+        on_delete=models.CASCADE,
+        related_name='interpretations'
+    )
+
+    title = models.CharField(max_length=150)
+    meaning = models.TextField()
+    cultural_context = models.TextField(blank=True)
+
+    sources = models.ManyToManyField(
+        'InterpretationSource',
+        related_name='interpretations',
+        blank=True
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['symbol__name', 'title']
+
+    def __str__(self):
+        return f"{self.symbol.name} - {self.title}"
+
+
+class InterpretationSource(models.Model):
+    title = models.CharField(max_length=255)
+    author = models.CharField(max_length=150, blank=True)
+    organization = models.CharField(max_length=150, blank=True)
+    url = models.URLField(max_length=500)
+    publication_date = models.DateField(null=True, blank=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['title']
+
+    def __str__(self):
+        return self.title
+
+
 class DreamEntry(models.Model):
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
