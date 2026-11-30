@@ -2,17 +2,135 @@
 {% extends 'accounts/base.html' %}
 
 {% block content %}
-<h2>Delete Dream Entry</h2>
+<style>
+    /* Remove the shared outer container styling on this page only */
+    main.container {
+        max-width: none;
+        margin: 0;
+        padding: 0;
+        background: transparent;
+        border-radius: 0;
+    }
 
-<p>Are you sure you want to delete this dream?</p>
+    .delete-dream-container {
+        max-width: 650px;
+        margin: 60px auto;
+        padding: 0 20px;
+    }
 
-<h3>{{ dream.title|default:"Untitled Dream" }}</h3>
-<p>{{ dream.dream_text|truncatewords:30 }}</p>
+    .delete-dream-card {
+        background: #FFFFFF;
+        border-radius: 14px;
+        padding: 36px;
+        border-top: 5px solid #A66B52;
+        box-shadow: 0 4px 15px rgba(37, 43, 69, 0.08);
+    }
 
-<form method="post">
-    {% csrf_token %}
-    <button type="submit">Yes, Delete</button>
-    <a href="{% url 'dream_list' %}">Cancel</a>
-</form>
+    .delete-dream-card h2 {
+        color: #252B45;
+        font-size: 26px;
+        margin: 0 0 12px;
+    }
 
+    .delete-warning {
+        color: #A66B52;
+        font-weight: 600;
+        margin-bottom: 25px;
+    }
+
+    .delete-dream-preview {
+        background: #F5F0E6;
+        border-radius: 10px;
+        padding: 20px;
+        margin: 20px 0 25px;
+    }
+
+    .delete-dream-preview h3 {
+        color: #252B45;
+        margin: 0 0 10px;
+    }
+
+    .delete-dream-preview p {
+        color: #343434;
+        line-height: 1.6;
+        margin: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .delete-dream-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .delete-confirm-button {
+        background: #B4534B;
+        color: #FFFFFF;
+        border: none;
+        border-radius: 7px;
+        padding: 11px 20px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s ease;
+    }
+
+    .delete-confirm-button:hover {
+        background: #943F39;
+    }
+
+    .delete-cancel-link {
+        color: #252B45;
+        font-weight: 600;
+        text-decoration: none;
+        padding: 10px 14px;
+        border-radius: 7px;
+        transition: background 0.2s ease;
+    }
+
+    .delete-cancel-link:hover {
+        background: #F5F0E6;
+        text-decoration: underline;
+    }
+
+    @media (max-width: 600px) {
+        .delete-dream-container {
+            margin: 30px auto;
+        }
+
+        .delete-dream-card {
+            padding: 25px 20px;
+        }
+    }
+</style>
+
+<div class="delete-dream-container">
+    <div class="delete-dream-card">
+        <h2>Delete Dream Entry</h2>
+
+        <p class="delete-warning">
+            Are you sure you want to delete this dream?
+        </p>
+
+        <div class="delete-dream-preview">
+            <h3>{{ dream.title|default:"Untitled Dream" }}</h3>
+            <p>{{ dream.dream_text|truncatewords:30 }}</p>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="delete-dream-actions">
+                <button type="submit" class="delete-confirm-button">
+                    Yes, Delete
+                </button>
+
+                <a href="{% url 'dream_list' %}" class="delete-cancel-link">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
 {% endblock %}
