@@ -4,11 +4,12 @@ from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
-from django.contrib.auth.forms import UserChangeForm
 from django import forms
+from django.db.models import Count
 
 from .models import CustomUser
 from .forms import CustomUserCreationForm
+from dreams.models import DreamEntry, DreamSymbol
 
 
 def register_view(request):
@@ -65,7 +66,21 @@ def admin_dashboard(request):
 def user_dashboard(request):
     if request.user.role != CustomUser.Role.USER:
         return redirect('admin_dashboard')
-    return render(request, 'accounts/user_dashboard.html')
+
+    recent_dreams = DreamEntry.objects.filter(
+        user=request.user
+    ).order_by('-dream_date', '-created_at')[:5]
+
+    common_symbols = DreamSymbol.objects.filter(
+        dream_entries__user=request.user
+    ).annotate(
+        dream_count=Count('dream_entries', distinct=True)
+    ).order_by('-dream_count', 'name')[:5]
+
+    return render(request, 'accounts/user_dashboard.html', {
+        'recent_dreams': recent_dreams,
+        'common_symbols': common_symbols,
+    })
 
 
 class ProfileForm(forms.ModelForm):
