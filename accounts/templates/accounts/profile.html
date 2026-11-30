@@ -2,13 +2,143 @@
 {% extends 'accounts/base.html' %}
 
 {% block content %}
-<h2>My Profile</h2>
 
-<form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Save Changes</button>
-</form>
+<style>
+    .profile-header {
+        margin-bottom: 25px;
+    }
 
-<a href="{% url 'dashboard' %}">Back to Dashboard</a>
+    .profile-header h2 {
+        color: #252B45;
+        margin-bottom: 8px;
+    }
+
+    .profile-header p {
+        color: #666;
+        line-height: 1.6;
+    }
+
+    .profile-card {
+        background: #FFFFFF;
+        border: 1px solid #E2DCCF;
+        border-radius: 10px;
+        padding: 25px;
+        max-width: 650px;
+    }
+
+    .profile-form p {
+        margin-bottom: 18px;
+    }
+
+    .profile-form label {
+        display: block;
+        color: #252B45;
+        font-weight: bold;
+        margin-bottom: 7px;
+    }
+
+    .profile-form input,
+    .profile-form select,
+    .profile-form textarea {
+        width: 100%;
+        padding: 11px 12px;
+        border: 1px solid #E2DCCF;
+        border-radius: 6px;
+        background: #FFFFFF;
+        color: #333333;
+        font-family: inherit;
+        font-size: 14px;
+        box-sizing: border-box;
+    }
+
+    .profile-form input:focus,
+    .profile-form select:focus,
+    .profile-form textarea:focus {
+        outline: none;
+        border-color: #C5A66A;
+        box-shadow: 0 0 0 2px rgba(197, 166, 106, 0.15);
+    }
+
+    .profile-form .helptext {
+        display: block;
+        color: #777777;
+        font-size: 12px;
+        margin-top: 6px;
+        line-height: 1.5;
+    }
+
+    .profile-form ul.errorlist {
+        color: #B4534B;
+        font-size: 13px;
+        padding-left: 20px;
+        margin-top: 5px;
+    }
+
+    .profile-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 25px;
+        padding-top: 18px;
+        border-top: 1px solid #E2DCCF;
+        flex-wrap: wrap;
+    }
+
+    .save-button {
+        background: #252B45;
+        color: #FFFFFF;
+        border: none;
+        padding: 11px 18px;
+        border-radius: 6px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    .save-button:hover {
+        background: #343B5B;
+    }
+
+    .back-link {
+        display: inline-block;
+        color: #765D35;
+        text-decoration: none;
+        font-weight: bold;
+        font-size: 14px;
+    }
+
+    .back-link:hover {
+        color: #A66B52;
+        text-decoration: underline;
+    }
+
+    @media (max-width: 500px) {
+        .profile-card {
+            padding: 18px;
+        }
+    }
+</style>
+
+<div class="profile-header">
+    <h2>My Profile</h2>
+    <p>Manage your account information and personal details.</p>
+</div>
+
+<div class="profile-card">
+    <form method="post" class="profile-form">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <div class="profile-actions">
+            <button type="submit" class="save-button">
+                Save Changes
+            </button>
+
+            <a href="{% url 'dashboard' %}" class="back-link">
+                Back to Dashboard
+            </a>
+        </div>
+    </form>
+</div>
+
 {% endblock %}

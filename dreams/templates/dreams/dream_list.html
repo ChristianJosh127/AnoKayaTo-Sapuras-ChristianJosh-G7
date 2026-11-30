@@ -2,82 +2,325 @@
 {% extends 'accounts/base.html' %}
 
 {% block content %}
-<h2>My Dream Journal</h2>
-<p>Record and manage your dreams in one place.</p>
 
-<a href="{% url 'dream_create' %}">
-    <button type="button">+ Record a Dream</button>
+<style>
+    .journal-header {
+        margin-bottom: 25px;
+    }
+
+    .journal-header h2 {
+        color: #252B45;
+        margin-bottom: 8px;
+    }
+
+    .journal-header p {
+        color: #666;
+    }
+
+    .record-button {
+        display: inline-block;
+        background: #252B45;
+        color: #FFFFFF;
+        text-decoration: none;
+        padding: 11px 18px;
+        border-radius: 6px;
+        font-weight: bold;
+        margin-bottom: 25px;
+    }
+
+    .record-button:hover {
+        background: #343B5B;
+        color: #FFFFFF;
+    }
+
+    .dream-list {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+    }
+
+    .dream-card {
+        border: 1px solid #E2DCCF;
+        border-radius: 10px;
+        padding: 22px;
+        background: #FFFFFF;
+    }
+
+    .dream-card h3 {
+        color: #252B45;
+        margin-top: 0;
+        margin-bottom: 8px;
+    }
+
+    .dream-date {
+        color: #888;
+        font-size: 13px;
+        margin-bottom: 15px;
+    }
+
+    .dream-text {
+        line-height: 1.7;
+        color: #444;
+        white-space: pre-line;
+    }
+
+    .dream-section-title {
+        color: #252B45;
+        margin-top: 22px;
+        margin-bottom: 12px;
+        font-size: 15px;
+    }
+
+    .symbol-details {
+        border: 1px solid #E2DCCF;
+        border-radius: 8px;
+        margin-bottom: 10px;
+        overflow: hidden;
+    }
+
+    .symbol-details summary {
+        padding: 13px 15px;
+        cursor: pointer;
+        color: #252B45;
+        font-weight: bold;
+        background: #F5F0E6;
+        list-style: none;
+    }
+
+    .symbol-details summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .symbol-details summary::after {
+        content: "+";
+        float: right;
+        color: #A66B52;
+        font-size: 18px;
+    }
+
+    .symbol-details[open] summary::after {
+        content: "−";
+    }
+
+    .symbol-content {
+        padding: 15px;
+    }
+
+    .interpretation-card {
+        background: #FAF8F3;
+        border-left: 4px solid #C5A66A;
+        border-radius: 5px;
+        padding: 14px;
+        margin-bottom: 12px;
+    }
+
+    .interpretation-card h4 {
+        color: #252B45;
+        margin-top: 0;
+        margin-bottom: 10px;
+    }
+
+    .interpretation-card p {
+        line-height: 1.6;
+    }
+
+    .source-list {
+        padding-left: 20px;
+    }
+
+    .source-list li {
+        margin-bottom: 8px;
+        line-height: 1.5;
+    }
+
+    .source-list a {
+        color: #252B45;
+    }
+
+    .source-list a:hover {
+        color: #A66B52;
+    }
+
+    .dream-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 20px;
+        padding-top: 15px;
+        border-top: 1px solid #E2DCCF;
+    }
+
+    .dream-action {
+        display: inline-block;
+        padding: 8px 15px;
+        border-radius: 5px;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: bold;
+    }
+
+    .edit-button {
+        background: #252B45;
+        color: #FFFFFF;
+    }
+
+    .edit-button:hover {
+        background: #343B5B;
+        color: #FFFFFF;
+    }
+
+    .delete-button {
+        background: #B4534B;
+        color: #FFFFFF;
+    }
+
+    .delete-button:hover {
+        background: #943F39;
+        color: #FFFFFF;
+    }
+
+    .empty-journal {
+        background: #F5F0E6;
+        border-radius: 8px;
+        padding: 25px;
+        text-align: center;
+        color: #555;
+    }
+
+    .journal-disclaimer {
+        margin-top: 25px;
+        padding-top: 15px;
+        border-top: 1px solid #E2DCCF;
+        color: #777;
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    @media (max-width: 500px) {
+        .dream-card {
+            padding: 16px;
+        }
+
+        .dream-actions {
+            flex-wrap: wrap;
+        }
+    }
+</style>
+
+<div class="journal-header">
+    <h2>My Dream Journal</h2>
+    <p>Record and manage your dreams in one place.</p>
+</div>
+
+<a href="{% url 'dream_create' %}" class="record-button">
+    + Record a Dream
 </a>
 
-<hr>
-
 {% if dreams %}
-    {% for dream in dreams %}
-        <div style="padding: 15px 0; border-bottom: 1px solid #ddd;">
-            <h3>{{ dream.title|default:"Untitled Dream" }}</h3>
-            <p><strong>Date:</strong> {{ dream.dream_date }}</p>
-            <p>{{ dream.dream_text|truncatewords:30 }}</p>
+    <div class="dream-list">
+        {% for dream in dreams %}
+            <div class="dream-card">
 
-            <strong>Symbols and Interpretations:</strong>
+                <h3>{{ dream.title|default:"Untitled Dream" }}</h3>
 
-            {% for symbol in dream.symbols.all %}
-                <div style="margin: 10px 0 15px 15px;">
-                    <p><strong>{{ symbol.name }}</strong></p>
+                <p class="dream-date">
+                    <strong>Date:</strong> {{ dream.dream_date }}
+                </p>
 
-                    {% for interpretation in symbol.interpretations.all %}
-                        <div style="margin-left: 15px;">
-                            <h4>{{ interpretation.title }}</h4>
-                            <p>{{ interpretation.meaning }}</p>
+                <p class="dream-text">
+                    {{ dream.dream_text|truncatewords:30 }}
+                </p>
 
-                            {% if interpretation.cultural_context %}
-                                <p>
-                                    <strong>Cultural Context:</strong>
-                                    {{ interpretation.cultural_context }}
-                                </p>
-                            {% endif %}
+                <h4 class="dream-section-title">
+                    Symbols and Interpretations
+                </h4>
 
-                            <p><strong>Sources:</strong></p>
+                {% for symbol in dream.symbols.all %}
+                    <details class="symbol-details">
+                        <summary>{{ symbol.name }}</summary>
 
-                            {% for source in interpretation.sources.all %}
-                                <p>
-                                    <a href="{{ source.url }}"
-                                       target="_blank"
-                                       rel="noopener noreferrer">
-                                        {{ source.title }}
-                                    </a>
+                        <div class="symbol-content">
 
-                                    {% if source.author %}
-                                        — {{ source.author }}
+                            {% for interpretation in symbol.interpretations.all %}
+                                <article class="interpretation-card">
+
+                                    <h4>{{ interpretation.title }}</h4>
+
+                                    <p>{{ interpretation.meaning }}</p>
+
+                                    {% if interpretation.cultural_context %}
+                                        <p>
+                                            <strong>Cultural Context:</strong>
+                                            {{ interpretation.cultural_context }}
+                                        </p>
                                     {% endif %}
 
-                                    {% if source.organization %}
-                                        ({{ source.organization }})
-                                    {% endif %}
-                                </p>
+                                    <p><strong>Sources:</strong></p>
+
+                                    <ul class="source-list">
+                                        {% for source in interpretation.sources.all %}
+                                            <li>
+                                                <a
+                                                    href="{{ source.url }}"
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                >
+                                                    {{ source.title }}
+                                                </a>
+
+                                                {% if source.author %}
+                                                    — {{ source.author }}
+                                                {% endif %}
+
+                                                {% if source.organization %}
+                                                    ({{ source.organization }})
+                                                {% endif %}
+                                            </li>
+                                        {% empty %}
+                                            <li>No sources added yet.</li>
+                                        {% endfor %}
+                                    </ul>
+
+                                </article>
                             {% empty %}
-                                <p>No sources added yet.</p>
+                                <p>No interpretations added for this symbol yet.</p>
                             {% endfor %}
-                        </div>
-                    {% empty %}
-                        <p>No interpretations added for this symbol yet.</p>
-                    {% endfor %}
-                </div>
-            {% empty %}
-                <p>No symbols tagged.</p>
-            {% endfor %}
 
-            <p>
-                <a href="{% url 'dream_update' dream.pk %}">Edit</a>
-                |
-                <a href="{% url 'dream_delete' dream.pk %}">Delete</a>
-            </p>
-        </div>
-    {% endfor %}
+                        </div>
+                    </details>
+                {% empty %}
+                    <p>No symbols tagged.</p>
+                {% endfor %}
+
+                <div class="dream-actions">
+                    <a
+                        href="{% url 'dream_update' dream.pk %}"
+                        class="dream-action edit-button"
+                    >
+                        Edit Dream
+                    </a>
+
+                    <a
+                        href="{% url 'dream_delete' dream.pk %}"
+                        class="dream-action delete-button"
+                    >
+                        Delete Dream
+                    </a>
+                </div>
+
+            </div>
+        {% endfor %}
+    </div>
+
 {% else %}
-    <p>You haven't recorded any dreams yet.</p>
-    <p>Start by adding your first dream entry.</p>
+    <div class="empty-journal">
+        <h3>No Dreams Recorded Yet</h3>
+        <p>You haven't recorded any dreams yet.</p>
+        <p>Start by adding your first dream entry.</p>
+    </div>
 {% endif %}
 
-<p><small>Dream interpretations represent traditional cultural beliefs and are not proven predictions.</small></p>
+<div class="journal-disclaimer">
+    Dream interpretations represent traditional cultural beliefs and are not proven predictions.
+</div>
 
 {% endblock %}

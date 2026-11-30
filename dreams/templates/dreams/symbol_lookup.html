@@ -2,77 +2,301 @@
 {% extends 'accounts/base.html' %}
 
 {% block content %}
+
+<style>
+    .lookup-header {
+        margin-bottom: 25px;
+    }
+
+    .lookup-header h1 {
+        color: #252B45;
+        margin-bottom: 8px;
+    }
+
+    .lookup-header p {
+        color: #666;
+    }
+
+    .lookup-form {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+
+    .lookup-form input {
+        flex: 1;
+        margin: 0;
+    }
+
+    .lookup-form button {
+        background: #252B45;
+        white-space: nowrap;
+    }
+
+    .lookup-form button:hover {
+        background: #343B5B;
+    }
+
+    .search-status {
+        color: #666;
+        font-size: 14px;
+        margin-bottom: 15px;
+    }
+
+    .symbol-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .symbol-card {
+        border: 1px solid #E2DCCF;
+        border-radius: 10px;
+        background: #FFFFFF;
+        overflow: hidden;
+    }
+
+    .symbol-card summary {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 130px 110px;
+        align-items: center;
+        gap: 10px;
+        padding: 18px;
+        cursor: pointer;
+        list-style: none;
+    }
+
+    .symbol-card summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .symbol-card summary:hover {
+        background: #F5F0E6;
+    }
+
+    .symbol-name {
+        grid-column: 1;
+        color: #252B45;
+        font-size: 17px;
+        font-weight: bold;
+        min-width: 0;
+    }
+
+    .symbol-category-slot {
+        grid-column: 2;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .symbol-category {
+        background: #F1E8D5;
+        color: #765D35;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        white-space: nowrap;
+        text-align: center;
+    }
+
+    .symbol-toggle {
+        grid-column: 3;
+        justify-self: end;
+        color: #A66B52;
+        font-size: 13px;
+        font-weight: bold;
+        white-space: nowrap;
+        text-align: right;
+    }
+
+    .symbol-card[open] summary {
+        border-bottom: 1px solid #E2DCCF;
+        background: #F5F0E6;
+    }
+
+    .symbol-content {
+        padding: 20px;
+    }
+
+    .symbol-description {
+        color: #555;
+        margin-top: 0;
+        line-height: 1.6;
+    }
+
+    .interpretation {
+        background: #FAF8F3;
+        border-left: 4px solid #C5A66A;
+        padding: 15px;
+        margin-top: 15px;
+        border-radius: 5px;
+    }
+
+    .interpretation h3 {
+        color: #252B45;
+        margin-top: 0;
+        margin-bottom: 10px;
+    }
+
+    .interpretation p {
+        line-height: 1.6;
+    }
+
+    .source-list {
+        padding-left: 20px;
+    }
+
+    .source-list li {
+        margin-bottom: 8px;
+        line-height: 1.5;
+    }
+
+    .source-list a {
+        color: #252B45;
+    }
+
+    .source-list a:hover {
+        color: #A66B52;
+    }
+
+    .no-results {
+        background: #F5F0E6;
+        padding: 18px;
+        border-radius: 8px;
+        color: #555;
+    }
+
+    .lookup-disclaimer {
+        margin-top: 25px;
+        padding-top: 15px;
+        border-top: 1px solid #E2DCCF;
+        color: #777;
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    @media (max-width: 500px) {
+        .lookup-form {
+            flex-direction: column;
+        }
+
+        .symbol-card summary {
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 10px;
+        }
+
+        .symbol-category-slot {
+            grid-column: 1;
+            grid-row: 2;
+            justify-content: flex-start;
+        }
+
+        .symbol-toggle {
+            grid-column: 2;
+            grid-row: 1;
+            align-self: center;
+        }
+    }
+</style>
+
+<div class="lookup-header">
     <h1>Dream Symbol Lookup</h1>
-    <p>Search for traditional Filipino dream interpretations by symbol.</p>
+    <p>Discover traditional Filipino dream interpretations through common dream symbols.</p>
+</div>
 
-    <form method="get">
-        <input
-            type="text"
-            name="q"
-            placeholder="Search for a dream symbol..."
-            value="{{ query }}"
-        >
-        <button type="submit">Search</button>
-    </form>
+<form method="get" class="lookup-form">
+    <input
+        type="text"
+        name="q"
+        placeholder="Search for a dream symbol..."
+        value="{{ query }}"
+    >
+    <button type="submit">Search</button>
+</form>
 
-    {% if query %}
-        <p>Search results for "{{ query }}"</p>
-    {% endif %}
+{% if query %}
+    <p class="search-status">
+        Search results for "<strong>{{ query }}</strong>"
+    </p>
+{% endif %}
 
+<div class="symbol-list">
     {% for symbol in symbols %}
-        <section>
-            <h2>{{ symbol.name }}</h2>
+        <details class="symbol-card">
+            <summary>
+                <span class="symbol-name">{{ symbol.name }}</span>
 
-            {% if symbol.category %}
-                <p><strong>Category:</strong> {{ symbol.category }}</p>
-            {% endif %}
+                {% if symbol.category %}
+                    <span class="symbol-category-slot">
+                        <span class="symbol-category">{{ symbol.category }}</span>
+                    </span>
+                {% endif %}
 
-            {% if symbol.description %}
-                <p>{{ symbol.description }}</p>
-            {% endif %}
+                <span class="symbol-toggle">View details ▼</span>
+            </summary>
 
-            {% for interpretation in symbol.interpretations.all %}
-                <article>
-                    <h3>{{ interpretation.title }}</h3>
-                    <p>{{ interpretation.meaning }}</p>
+            <div class="symbol-content">
 
-                    {% if interpretation.cultural_context %}
-                        <p>{{ interpretation.cultural_context }}</p>
-                    {% endif %}
+                {% if symbol.description %}
+                    <p class="symbol-description">
+                        {{ symbol.description }}
+                    </p>
+                {% endif %}
 
-                    {% if interpretation.sources.all %}
-                        <p><strong>Sources:</strong></p>
-                        <ul>
-                            {% for source in interpretation.sources.all %}
-                                <li>
-                                    <a href="{{ source.url }}" target="_blank" rel="noopener noreferrer">
-                                        {{ source.title }}
-                                    </a>
-                                    {% if source.author %}
-                                        — {{ source.author }}
-                                    {% endif %}
-                                    {% if source.organization %}
-                                        ({{ source.organization }})
-                                    {% endif %}
-                                </li>
-                            {% endfor %}
-                        </ul>
-                    {% endif %}
-                </article>
-            {% empty %}
-                <p>No interpretation has been added for this symbol yet.</p>
-            {% endfor %}
-        </section>
-        <hr>
+                {% for interpretation in symbol.interpretations.all %}
+                    <article class="interpretation">
+                        <h3>{{ interpretation.title }}</h3>
+
+                        <p>{{ interpretation.meaning }}</p>
+
+                        {% if interpretation.cultural_context %}
+                            <p>{{ interpretation.cultural_context }}</p>
+                        {% endif %}
+
+                        {% if interpretation.sources.all %}
+                            <p><strong>Sources and References:</strong></p>
+
+                            <ul class="source-list">
+                                {% for source in interpretation.sources.all %}
+                                    <li>
+                                        <a
+                                            href="{{ source.url }}"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                        >
+                                            {{ source.title }}
+                                        </a>
+
+                                        {% if source.author %}
+                                            — {{ source.author }}
+                                        {% endif %}
+
+                                        {% if source.organization %}
+                                            ({{ source.organization }})
+                                        {% endif %}
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        {% endif %}
+                    </article>
+                {% empty %}
+                    <p>No interpretation has been added for this symbol yet.</p>
+                {% endfor %}
+
+            </div>
+        </details>
+
     {% empty %}
         {% if query %}
-            <p>No matching dream symbols found.</p>
+            <p class="no-results">No matching dream symbols found.</p>
         {% else %}
-            <p>No dream symbols have been added yet.</p>
+            <p class="no-results">No dream symbols have been added yet.</p>
         {% endif %}
     {% endfor %}
+</div>
 
-    <p><small>
-        Dream interpretations represent traditional cultural beliefs and are not proven predictions.
-    </small></p>
+<div class="lookup-disclaimer">
+    Dream interpretations represent traditional cultural beliefs and are not proven predictions.
+</div>
+
 {% endblock %}
