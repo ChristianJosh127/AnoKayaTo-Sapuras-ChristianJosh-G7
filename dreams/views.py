@@ -2,6 +2,7 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
+from django.db.models import Count
 from .models import DreamEntry, DreamSymbol
 from .forms import DreamEntryForm
 
@@ -96,4 +97,34 @@ def symbol_lookup(request):
     return render(request, 'dreams/symbol_lookup.html', {
         'symbols': symbols,
         'query': query
+    })
+
+
+@login_required
+def pattern_tracker(request):
+    dream_count = DreamEntry.objects.filter(
+        user=request.user
+    ).count()
+
+    required_dreams = 15
+    eligible = dream_count >= required_dreams
+    remaining_dreams = max(required_dreams - dream_count, 0)
+
+    recurring_symbols = []
+
+    if eligible:
+        recurring_symbols = DreamSymbol.objects.filter(
+            dream_entries__user=request.user
+        ).annotate(
+            dream_count=Count('dream_entries', distinct=True)
+        ).filter(
+            dream_count__gte=2
+        ).order_by('-dream_count', 'name')
+
+    return render(request, 'dreams/pattern_tracker.html', {
+        'dream_count': dream_count,
+        'required_dreams': required_dreams,
+        'remaining_dreams': remaining_dreams,
+        'eligible': eligible,
+        'recurring_symbols': recurring_symbols,
     })

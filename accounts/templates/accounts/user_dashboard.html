@@ -134,6 +134,17 @@
         margin-bottom: 0;
     }
 
+    .dashboard-links a {
+        color: #76523e;
+        font-weight: bold;
+        text-decoration: none;
+    }
+
+    .dashboard-links a:hover {
+        color: #49372e;
+        text-decoration: underline;
+    }
+
     @media (max-width: 650px) {
         .dashboard-grid {
             grid-template-columns: 1fr;
@@ -214,7 +225,11 @@
         <li>Record and manage your dream entries</li>
         <li>Explore traditional Filipino dream interpretations</li>
         <li>Browse your dream history</li>
-        <li>Discover recurring dream patterns</li>
+        <li>
+            <a href="{% url 'pattern_tracker' %}">
+                View My Dream Patterns
+            </a>
+        </li>
     </ul>
 </div>
 
