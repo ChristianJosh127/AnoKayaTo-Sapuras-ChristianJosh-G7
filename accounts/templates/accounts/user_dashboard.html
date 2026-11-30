@@ -2,22 +2,220 @@
 {% extends 'accounts/base.html' %}
 
 {% block content %}
-<h2>Welcome to Ano Kaya 'To?</h2>
-<p>Hello, {{ user.first_name|default:user.username }}!</p>
 
-<h3>Your Dream Journal</h3>
-<p>Welcome to your personal space for recording and exploring your dreams.</p>
+<style>
+    .dashboard-header {
+        margin-bottom: 30px;
+    }
 
-<p>
-    <a href="{% url 'dream_list' %}">
-        <button type="button">Open My Dream Journal</button>
+    .dashboard-header h2 {
+        font-size: 28px;
+        color: #49372e;
+        margin-bottom: 8px;
+    }
+
+    .dashboard-header p {
+        color: #777;
+        margin-top: 0;
+    }
+
+    .dashboard-intro {
+        background: #f5f1eb;
+        border-radius: 10px;
+        padding: 22px;
+        margin-bottom: 30px;
+    }
+
+    .dashboard-intro h3 {
+        color: #49372e;
+        margin-top: 0;
+    }
+
+    .dashboard-button {
+        display: inline-block;
+        background: #76523e;
+        color: white;
+        text-decoration: none;
+        padding: 11px 20px;
+        border-radius: 6px;
+        font-size: 14px;
+        margin-top: 8px;
+        transition: background 0.2s;
+    }
+
+    .dashboard-button:hover {
+        background: #49372e;
+    }
+
+    .dashboard-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+        margin-bottom: 30px;
+    }
+
+    .dashboard-card {
+        border: 1px solid #e8e0d8;
+        border-radius: 10px;
+        padding: 20px;
+        background: #fff;
+    }
+
+    .dashboard-card h3 {
+        color: #49372e;
+        margin-top: 0;
+        margin-bottom: 18px;
+    }
+
+    .dream-item,
+    .symbol-item {
+        padding: 12px 0;
+        border-bottom: 1px solid #eee8e2;
+    }
+
+    .dream-item:last-child,
+    .symbol-item:last-child {
+        border-bottom: none;
+    }
+
+    .dream-item h4 {
+        margin: 0 0 6px;
+        color: #49372e;
+    }
+
+    .dream-date {
+        font-size: 13px;
+        color: #888;
+    }
+
+    .dream-preview {
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .symbol-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .symbol-count {
+        background: #f5f1eb;
+        color: #76523e;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+    .empty-state {
+        color: #888;
+        font-size: 14px;
+        background: #faf8f5;
+        padding: 15px;
+        border-radius: 7px;
+    }
+
+    .dashboard-links {
+        background: #f5f1eb;
+        border-radius: 10px;
+        padding: 20px;
+    }
+
+    .dashboard-links h3 {
+        color: #49372e;
+        margin-top: 0;
+    }
+
+    .dashboard-links ul {
+        padding-left: 20px;
+        line-height: 1.9;
+        margin-bottom: 0;
+    }
+
+    @media (max-width: 650px) {
+        .dashboard-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="dashboard-header">
+    <h2>Welcome to Ano Kaya 'To?</h2>
+    <p>Hello, {{ user.first_name|default:user.username }}! Welcome back.</p>
+</div>
+
+<div class="dashboard-intro">
+    <h3>Your Dream Journal</h3>
+    <p>
+        Record your dreams, discover traditional Filipino interpretations,
+        and explore the symbols that appear in your dreams.
+    </p>
+
+    <a href="{% url 'dream_list' %}" class="dashboard-button">
+        Open My Dream Journal
     </a>
-</p>
+</div>
 
-<ul>
-    <li>Record your dreams</li>
-    <li>Explore dream interpretations</li>
-    <li>Browse your dream history</li>
-    <li>Track recurring dream patterns</li>
-</ul>
+<div class="dashboard-grid">
+
+    <section class="dashboard-card">
+        <h3>Recent Dreams</h3>
+
+        {% for dream in recent_dreams %}
+            <div class="dream-item">
+                <h4>{{ dream.title|default:"Untitled Dream" }}</h4>
+                <span class="dream-date">{{ dream.dream_date }}</span>
+                <p class="dream-preview">
+                    {{ dream.dream_text|truncatewords:25 }}
+                </p>
+            </div>
+        {% empty %}
+            <p class="empty-state">
+                You haven't recorded any dreams yet.
+                Start your dream journal to see your entries here.
+            </p>
+        {% endfor %}
+
+        <a href="{% url 'dream_list' %}" class="dashboard-button">
+            View Dream Journal
+        </a>
+    </section>
+
+    <section class="dashboard-card">
+        <h3>Most Common Symbols</h3>
+
+        {% for symbol in common_symbols %}
+            <div class="symbol-item">
+                <strong>{{ symbol.name }}</strong>
+                <span class="symbol-count">
+                    {{ symbol.dream_count }}
+                    {% if symbol.dream_count == 1 %}dream{% else %}dreams{% endif %}
+                </span>
+            </div>
+        {% empty %}
+            <p class="empty-state">
+                No dream symbols recorded yet.
+                Your most common symbols will appear here after you tag your dreams.
+            </p>
+        {% endfor %}
+
+        <a href="{% url 'symbol_lookup' %}" class="dashboard-button">
+            Explore Dream Symbols
+        </a>
+    </section>
+
+</div>
+
+<div class="dashboard-links">
+    <h3>Explore Your Dreams</h3>
+    <ul>
+        <li>Record and manage your dream entries</li>
+        <li>Explore traditional Filipino dream interpretations</li>
+        <li>Browse your dream history</li>
+        <li>Discover recurring dream patterns</li>
+    </ul>
+</div>
+
 {% endblock %}
