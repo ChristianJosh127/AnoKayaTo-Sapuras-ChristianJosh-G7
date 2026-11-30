@@ -29,27 +29,62 @@
             color: var(--text);
         }
 
-        nav {
+        .site-nav {
             background: var(--primary);
             padding: 16px 30px;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 20px;
         }
 
-        nav a,
-        nav button {
+        .nav-brand {
             color: var(--white);
             text-decoration: none;
-            margin-left: 15px;
-            background: none;
-            border: none;
-            cursor: pointer;
-            font-size: 15px;
+            font-size: 18px;
+            white-space: nowrap;
         }
 
-        nav a:hover {
+        .nav-links {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .nav-links a {
+            color: var(--white);
+            text-decoration: none;
+            padding: 9px 12px;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .nav-links a:hover {
+            background: rgba(255, 255, 255, 0.1);
             color: var(--accent);
+        }
+
+        .nav-links form {
+            display: inline;
+            margin: 0;
+        }
+
+        .nav-links button {
+            color: var(--white);
+            background: var(--secondary);
+            border: none;
+            border-radius: 5px;
+            padding: 9px 14px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .nav-links button:hover {
+            background: var(--accent);
+            color: var(--primary);
         }
 
         .container {
@@ -110,17 +145,27 @@
             border-radius: 4px;
         }
 
-        @media (max-width: 600px) {
-            nav {
-                padding: 15px;
-                flex-wrap: wrap;
-                gap: 12px;
+        @media (max-width: 800px) {
+            .site-nav {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 16px 20px;
             }
 
-            nav a,
-            nav button {
-                margin-left: 0;
-                margin-right: 10px;
+            .nav-links {
+                justify-content: flex-start;
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .nav-links {
+                gap: 5px;
+            }
+
+            .nav-links a {
+                padding: 8px;
+                font-size: 13px;
             }
 
             .container {
@@ -132,19 +177,25 @@
 </head>
 
 <body>
-    <nav>
-        <a href="{% url 'dashboard' %}"><strong>Ano Kaya 'To?</strong></a>
+    <nav class="site-nav">
+        <a href="{% url 'dashboard' %}" class="nav-brand">
+            <strong>Ano Kaya 'To?</strong>
+        </a>
 
-        <div>
+        <div class="nav-links">
             {% if user.is_authenticated %}
-                <a href="{% url 'symbol_lookup' %}">Dream Symbol Lookup</a>
+                <a href="{% url 'dashboard' %}">Dashboard</a>
+                <a href="{% url 'dream_list' %}">Dream Journal</a>
+                <a href="{% url 'symbol_lookup' %}">Symbol Lookup</a>
+                <a href="{% url 'pattern_tracker' %}">Pattern Tracker</a>
                 <a href="{% url 'profile' %}">My Profile</a>
-                <form method="post" action="{% url 'logout' %}" style="display:inline;">
+
+                <form method="post" action="{% url 'logout' %}">
                     {% csrf_token %}
                     <button type="submit">Logout</button>
                 </form>
             {% else %}
-                <a href="{% url 'symbol_lookup' %}">Dream Symbol Lookup</a>
+                <a href="{% url 'symbol_lookup' %}">Symbol Lookup</a>
                 <a href="{% url 'login' %}">Login</a>
                 <a href="{% url 'register' %}">Register</a>
             {% endif %}
