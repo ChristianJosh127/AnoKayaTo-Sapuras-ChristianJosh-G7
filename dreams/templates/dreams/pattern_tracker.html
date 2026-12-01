@@ -1,0 +1,223 @@
+
+{% extends 'accounts/base.html' %}
+
+{% block content %}
+
+<style>
+    .pattern-header {
+        margin-bottom: 25px;
+    }
+
+    .pattern-header h2 {
+        color: #252B45;
+        margin-bottom: 8px;
+    }
+
+    .pattern-header p {
+        color: #666;
+    }
+
+    .progress-card {
+        background: #F5F0E6;
+        border: 1px solid #E2DCCF;
+        border-radius: 10px;
+        padding: 22px;
+        margin-bottom: 25px;
+    }
+
+    .progress-card h3 {
+        color: #252B45;
+        margin-top: 0;
+    }
+
+    .progress-count {
+        font-size: 28px;
+        font-weight: bold;
+        color: #252B45;
+        margin: 12px 0;
+    }
+
+    .progress-track {
+        width: 100%;
+        height: 12px;
+        background: #E2DCCF;
+        border-radius: 20px;
+        overflow: hidden;
+        margin: 15px 0;
+    }
+
+    .progress-fill {
+        height: 100%;
+        background: #C5A66A;
+        border-radius: 20px;
+    }
+
+    .progress-message {
+        color: #666;
+        line-height: 1.6;
+        margin-bottom: 0;
+    }
+
+    .pattern-card {
+        background: #FFFFFF;
+        border: 1px solid #E2DCCF;
+        border-radius: 10px;
+        padding: 22px;
+        margin-bottom: 15px;
+    }
+
+    .pattern-card h3 {
+        color: #252B45;
+        margin-top: 0;
+    }
+
+    .symbol-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 15px 0;
+        border-bottom: 1px solid #E2DCCF;
+    }
+
+    .symbol-item:last-child {
+        border-bottom: none;
+    }
+
+    .symbol-name {
+        color: #252B45;
+        font-weight: bold;
+    }
+
+    .symbol-count {
+        background: #F5F0E6;
+        color: #765B32;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 13px;
+        white-space: nowrap;
+    }
+
+    .empty-pattern {
+        background: #F5F0E6;
+        border-radius: 8px;
+        padding: 20px;
+        color: #666;
+        text-align: center;
+    }
+
+    .pattern-button {
+        display: inline-block;
+        background: #252B45;
+        color: #FFFFFF;
+        text-decoration: none;
+        padding: 10px 17px;
+        border-radius: 6px;
+        margin-top: 15px;
+    }
+
+    .pattern-button:hover {
+        background: #343B5B;
+        color: #FFFFFF;
+    }
+
+    .pattern-disclaimer {
+        margin-top: 25px;
+        padding-top: 15px;
+        border-top: 1px solid #E2DCCF;
+        color: #777;
+        font-size: 12px;
+        line-height: 1.5;
+    }
+</style>
+
+<div class="pattern-header">
+    <h2>My Dream Pattern Tracker</h2>
+    <p>
+        Discover recurring symbols and patterns across your recorded dreams.
+    </p>
+</div>
+
+<div class="progress-card">
+    <h3>Dream Recording Progress</h3>
+
+    <div class="progress-count">
+        {{ dream_count }} / {{ required_dreams }} Dreams
+    </div>
+
+    <div class="progress-track">
+        <div
+            class="progress-fill"
+            style="width: {% widthratio dream_count required_dreams 100 %}%;"
+        ></div>
+    </div>
+
+    {% if eligible %}
+        <p class="progress-message">
+            You have reached the required number of dream entries.
+            Your recurring dream patterns are now available.
+        </p>
+    {% else %}
+        <p class="progress-message">
+            Record {{ remaining_dreams }} more dreams
+            to unlock your pattern tracking results.
+            You need at least {{ required_dreams }} recorded dreams.
+        </p>
+    {% endif %}
+</div>
+
+{% if eligible %}
+
+    <div class="pattern-card">
+        <h3>Your Recurring Symbols</h3>
+
+        {% for symbol in recurring_symbols %}
+            <div class="symbol-item">
+                <span class="symbol-name">
+                    {{ symbol.name }}
+                </span>
+
+                <span class="symbol-count">
+                    {{ symbol.dream_count }}
+                    {% if symbol.dream_count == 1 %}dream{% else %}dreams{% endif %}
+                </span>
+            </div>
+        {% empty %}
+            <div class="empty-pattern">
+                <p>No recurring symbols found yet.</p>
+                <p>
+                    Symbols appearing in at least two of your recorded
+                    dreams will appear here.
+                </p>
+            </div>
+        {% endfor %}
+    </div>
+
+{% else %}
+
+    <div class="pattern-card">
+        <h3>Pattern Tracking Locked</h3>
+
+        <div class="empty-pattern">
+            <p>
+                Continue recording your dreams and tagging their symbols.
+            </p>
+            <p>
+                Once you reach 15 recorded dreams,
+                you can view your recurring dream symbols here.
+            </p>
+
+            <a href="{% url 'dream_create' %}" class="pattern-button">
+                + Record a Dream
+            </a>
+        </div>
+    </div>
+
+{% endif %}
+
+<div class="pattern-disclaimer">
+    Recurring symbols are based on your recorded dream entries.
+    Their frequency does not establish a proven meaning or prediction.
+</div>
+
+{% endblock %}

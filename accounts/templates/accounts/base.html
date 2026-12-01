@@ -5,69 +5,197 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ano Kaya 'To?</title>
+
     <style>
+        :root {
+            --primary: #252B45;
+            --background: #F5F0E6;
+            --accent: #C5A66A;
+            --secondary: #A66B52;
+            --text: #343434;
+            --white: #FFFFFF;
+            --border: #E2DCCF;
+            --message-bg: #F1E8D5;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             font-family: Arial, sans-serif;
-            background: #f5f1eb;
+            background: var(--background);
             margin: 0;
-            color: #333;
+            color: var(--text);
         }
-        nav {
-            background: #49372e;
+
+        .site-nav {
+            background: var(--primary);
             padding: 16px 30px;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 20px;
         }
-        nav a, nav button {
-            color: white;
+
+        .nav-brand {
+            color: var(--white);
             text-decoration: none;
-            margin-left: 15px;
-            background: none;
-            border: none;
-            cursor: pointer;
-            font-size: 15px;
+            font-size: 18px;
+            white-space: nowrap;
         }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .nav-links a {
+            color: var(--white);
+            text-decoration: none;
+            padding: 9px 12px;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .nav-links a:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--accent);
+        }
+
+        .nav-links form {
+            display: inline;
+            margin: 0;
+        }
+
+        .nav-links button {
+            color: var(--white);
+            background: var(--secondary);
+            border: none;
+            border-radius: 5px;
+            padding: 9px 14px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .nav-links button:hover {
+            background: var(--accent);
+            color: var(--primary);
+        }
+
         .container {
             max-width: 800px;
             margin: 40px auto;
-            background: white;
+            background: var(--white);
             padding: 30px;
             border-radius: 12px;
         }
-        input {
+
+        a {
+            color: var(--primary);
+        }
+
+        a:hover {
+            color: var(--secondary);
+        }
+
+        input,
+        select,
+        textarea {
             display: block;
             width: 100%;
             padding: 10px;
             margin: 8px 0 15px;
-            box-sizing: border-box;
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            background: var(--white);
+            color: var(--text);
+            font-family: inherit;
         }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: 2px solid var(--accent);
+            border-color: var(--accent);
+        }
+
         button {
-            background: #76523e;
-            color: white;
+            background: var(--secondary);
+            color: var(--white);
             padding: 10px 18px;
             border: none;
             border-radius: 5px;
             cursor: pointer;
         }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
         .message {
             padding: 10px;
-            background: #e5f4e5;
+            background: var(--message-bg);
+            border-left: 4px solid var(--accent);
             margin-bottom: 15px;
+            border-radius: 4px;
+        }
+
+        @media (max-width: 800px) {
+            .site-nav {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 16px 20px;
+            }
+
+            .nav-links {
+                justify-content: flex-start;
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .nav-links {
+                gap: 5px;
+            }
+
+            .nav-links a {
+                padding: 8px;
+                font-size: 13px;
+            }
+
+            .container {
+                margin: 20px 12px;
+                padding: 20px;
+            }
         }
     </style>
 </head>
+
 <body>
-    <nav>
-        <a href="{% url 'dashboard' %}"><strong>Ano Kaya 'To?</strong></a>
-        <div>
+    <nav class="site-nav">
+        <a href="{% url 'dashboard' %}" class="nav-brand">
+            <strong>Ano Kaya 'To?</strong>
+        </a>
+
+        <div class="nav-links">
             {% if user.is_authenticated %}
+                <a href="{% url 'dashboard' %}">Dashboard</a>
+                <a href="{% url 'dream_list' %}">Dream Journal</a>
+                <a href="{% url 'symbol_lookup' %}">Symbol Lookup</a>
+                <a href="{% url 'pattern_tracker' %}">Pattern Tracker</a>
                 <a href="{% url 'profile' %}">My Profile</a>
-                <form method="post" action="{% url 'logout' %}" style="display:inline;">
+
+                <form method="post" action="{% url 'logout' %}">
                     {% csrf_token %}
                     <button type="submit">Logout</button>
                 </form>
             {% else %}
+                <a href="{% url 'symbol_lookup' %}">Symbol Lookup</a>
                 <a href="{% url 'login' %}">Login</a>
                 <a href="{% url 'register' %}">Register</a>
             {% endif %}
