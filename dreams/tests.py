@@ -165,3 +165,76 @@ class DreamEntryTests(TestCase):
         self.assertFalse(
             DreamEntry.objects.filter(title='Empty Dream').exists()
         )
+
+
+class PatternTrackerTests(TestCase):
+
+    def setUp(self):
+        self.user = CustomUser.objects.create_user(
+            username='patternuser',
+            email='pattern@example.com',
+            password='TestPassword123!'
+        )
+
+        self.symbol = DreamSymbol.objects.create(
+            name='Water',
+            category='Nature',
+            description='Water appearing in a dream.'
+        )
+
+    def test_pattern_tracker_requires_login(self):
+        response = self.client.get(reverse('pattern_tracker'))
+
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(response.url.startswith('/login/?next='))
+
+    def test_pattern_tracker_is_locked_below_15_dreams(self):
+        self.client.login(
+            username='patternuser',
+            password='TestPassword123!'
+        )
+
+        for number in range(14):
+            DreamEntry.objects.create(
+                user=self.user,
+                title=f'Test Dream {number + 1}',
+                dream_text='A dream for testing the locked tracker.',
+                dream_date=date(2026, 11, 27)
+            )
+
+        response = self.client.get(reverse('pattern_tracker'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Pattern Tracking Locked')
+        self.assertContains(response, 'Record 1 more dreams')
+
+    def test_pattern_tracker_unlocks_at_15_dreams(self):
+        self.client.login(
+            username='patternuser',
+            password='TestPassword123!'
+        )
+
+        for number in range(15):
+            dream = DreamEntry.objects.create(
+                user=self.user,
+                title=f'Test Dream {number + 1}',
+                dream_text='A dream for testing the unlocked tracker.',
+                dream_date=date(2026, 11, 27)
+            )
+
+            if number < 2:
+                dream.symbols.add(self.symbol)
+
+        response = self.client.get(reverse('pattern_tracker'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.context['eligible'])
+        self.assertEqual(response.context['dream_count'], 15)
+
+        recurring_symbols = response.context['recurring_symbols']
+
+        self.assertEqual(recurring_symbols.count(), 1)
+        self.assertEqual(recurring_symbols[0].name, 'Water')
+        self.assertEqual(recurring_symbols[0].dream_count, 2)
+
+        self.assertContains(response, 'Your Recurring Symbols')
