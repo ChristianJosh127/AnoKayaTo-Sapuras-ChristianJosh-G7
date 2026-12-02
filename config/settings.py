@@ -1,4 +1,3 @@
-
 """
 Django settings for config project.
 """
@@ -15,9 +14,24 @@ load_dotenv(BASE_DIR / ".env")
 
 
 # SECURITY SETTINGS
-SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', 'temporary-development-key-change-this')
-DEBUG = True
-ALLOWED_HOSTS = []
+SECRET_KEY = os.getenv('DJANGO_SECRET_KEY')
+
+if not SECRET_KEY:
+    raise RuntimeError(
+        'DJANGO_SECRET_KEY is missing. '
+        'Please configure it in your .env file.'
+    )
+
+DEBUG = os.getenv('DJANGO_DEBUG', 'False').lower() == 'true'
+
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.getenv(
+        'DJANGO_ALLOWED_HOSTS',
+        'localhost,127.0.0.1'
+    ).split(',')
+    if host.strip()
+]
 
 
 # APPLICATIONS
@@ -55,7 +69,7 @@ ROOT_URLCONF = 'config.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -82,6 +96,9 @@ DATABASES = {
         'PORT': os.getenv('DB_PORT', '5432'),
         'OPTIONS': {
             'sslmode': os.getenv('DB_SSLMODE', 'require'),
+        },
+        'TEST': {
+            'NAME': 'test_ano_kayato_pd3',
         },
     }
 }
@@ -118,7 +135,8 @@ STATIC_URL = 'static/'
 # DEFAULT PRIMARY KEY
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-# Custom User Model
+
+# CUSTOM USER MODEL
 AUTH_USER_MODEL = 'accounts.CustomUser'
 
 LOGIN_URL = '/login/'

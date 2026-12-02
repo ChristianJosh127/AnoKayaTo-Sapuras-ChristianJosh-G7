@@ -25,6 +25,7 @@ Dream records and their associated symbols are stored in the PostgreSQL database
 ## Other System Features
 
 ### Account Management
+
 - User registration
 - User login and logout
 - Password hashing through Django authentication
@@ -33,12 +34,14 @@ Dream records and their associated symbols are stored in the PostgreSQL database
 - User profile viewing and editing
 
 ### Dream Symbol Lookup
+
 - Search and browse available dream symbols.
 - View symbol descriptions and traditional interpretations.
 - Read documented cultural context and source references.
 - Public access to symbol lookup.
 
 ### Pattern Tracker
+
 - Tracks recurring dream symbols based on a user's recorded dreams.
 - Becomes available after the user records at least 15 dreams.
 - Displays symbols appearing in at least two distinct dream entries.
@@ -101,6 +104,8 @@ Add the following variables using your own Django and Supabase PostgreSQL creden
 
 ```env
 DJANGO_SECRET_KEY=your-django-secret-key
+DJANGO_DEBUG=True
+DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1
 
 DB_NAME=your-database-name
 DB_USER=your-database-user
@@ -111,6 +116,8 @@ DB_SSLMODE=require
 ```
 
 **Important:** Replace the example values with your actual credentials. Never commit your `.env` file or share database passwords publicly.
+
+For local development, `DJANGO_DEBUG` can be set to `True`. For production deployment, set it to `False` and configure the appropriate allowed hosts.
 
 ### 6. Apply Database Migrations
 
@@ -127,6 +134,27 @@ python manage.py runserver
 Open the application in your browser:
 
 `http://127.0.0.1:8000/`
+
+## Automated Testing
+
+The project includes Django automated tests for the core Dream Journal and Pattern Tracker functionality.
+
+To run the complete test suite, execute:
+
+```bash
+python manage.py test
+```
+
+The tests cover important application behavior, including:
+
+- Valid and invalid dream entry submissions.
+- Login requirements for protected pages.
+- Prevention of unauthorized access to another user's dream entries.
+- Dream entry creation, editing, and deletion.
+- Pattern Tracker access requirements.
+- Pattern Tracker locked and unlocked states.
+
+All automated tests should pass before submitting changes.
 
 ## Database
 
