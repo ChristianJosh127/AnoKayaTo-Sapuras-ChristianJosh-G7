@@ -178,22 +178,46 @@
 
 <body>
     <nav class="site-nav">
-        <a href="{% url 'dashboard' %}" class="nav-brand">
-            <strong>Ano Kaya 'To?</strong>
-        </a>
+
+        {% if user.is_authenticated %}
+            {% if user.is_superuser or user.role == "ADMIN" %}
+                <a href="{% url 'admin_dashboard' %}" class="nav-brand">
+                    <strong>Ano Kaya 'To?</strong>
+                </a>
+            {% else %}
+                <a href="{% url 'dashboard' %}" class="nav-brand">
+                    <strong>Ano Kaya 'To?</strong>
+                </a>
+            {% endif %}
+        {% else %}
+            <a href="{% url 'login' %}" class="nav-brand">
+                <strong>Ano Kaya 'To?</strong>
+            </a>
+        {% endif %}
 
         <div class="nav-links">
             {% if user.is_authenticated %}
-                <a href="{% url 'dashboard' %}">Dashboard</a>
-                <a href="{% url 'dream_list' %}">Dream Journal</a>
-                <a href="{% url 'symbol_lookup' %}">Symbol Lookup</a>
-                <a href="{% url 'pattern_tracker' %}">Pattern Tracker</a>
+
+                {% if user.is_superuser or user.role == "ADMIN" %}
+                    <!-- Administrator Navigation -->
+                    <a href="{% url 'admin_dashboard' %}">Admin Dashboard</a>
+                    <a href="/django-admin/">Django Admin</a>
+
+                {% else %}
+                    <!-- Regular User Navigation -->
+                    <a href="{% url 'dashboard' %}">Dashboard</a>
+                    <a href="{% url 'dream_list' %}">Dream Journal</a>
+                    <a href="{% url 'symbol_lookup' %}">Symbol Lookup</a>
+                    <a href="{% url 'pattern_tracker' %}">Pattern Tracker</a>
+                {% endif %}
+
                 <a href="{% url 'profile' %}">My Profile</a>
 
                 <form method="post" action="{% url 'logout' %}">
                     {% csrf_token %}
                     <button type="submit">Logout</button>
                 </form>
+
             {% else %}
                 <a href="{% url 'symbol_lookup' %}">Symbol Lookup</a>
                 <a href="{% url 'login' %}">Login</a>
